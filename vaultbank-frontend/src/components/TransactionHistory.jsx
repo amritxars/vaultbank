@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../api/api"; // adjust the relative path if api.js is in a different folder
+import api from "../services/api";
 
 export default function TransactionHistory({ accountId, refreshKey = 0 }) {
     const [transactions, setTransactions] = useState([]);

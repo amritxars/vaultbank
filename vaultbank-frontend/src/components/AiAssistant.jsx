@@ -102,3 +102,6 @@ export default function AiAssistant({ accountId = null }) {
                     {answer}
                 </div>
             )}
+        </div>
+    );
+}
