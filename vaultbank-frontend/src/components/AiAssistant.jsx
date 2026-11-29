@@ -1,6 +1,5 @@
 import { useState } from "react";
-
-const API_BASE = "http://localhost:8081";
+import api from "../services/api";
 
 export default function AiAssistant({ accountId = null }) {
     const [question, setQuestion] = useState("");
@@ -8,23 +7,14 @@ export default function AiAssistant({ accountId = null }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    const getAuthHeaders = () => ({
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-    });
-
     const handleGetInsights = async () => {
         setLoading(true);
         setError("");
         try {
-            const res = await fetch(`${API_BASE}/ai/insights`, {
-                headers: getAuthHeaders(),
-            });
-            if (!res.ok) throw new Error("Could not fetch AI insights");
-            const data = await res.json();
-            setAnswer(data.answer);
+            const res = await api.get("/ai/insights");
+            setAnswer(res.data.answer);
         } catch (err) {
-            setError(err.message);
+            setError(err.response?.data?.message || "Could not fetch AI insights");
         } finally {
             setLoading(false);
         }
@@ -37,17 +27,11 @@ export default function AiAssistant({ accountId = null }) {
         setLoading(true);
         setError("");
         try {
-            const res = await fetch(`${API_BASE}/ai/ask`, {
-                method: "POST",
-                headers: getAuthHeaders(),
-                body: JSON.stringify({ question, accountId }),
-            });
-            if (!res.ok) throw new Error("Failed to get response from AI assistant");
-            const data = await res.json();
-            setAnswer(data.answer);
+            const res = await api.post("/ai/ask", { question, accountId });
+            setAnswer(res.data.answer);
             setQuestion("");
         } catch (err) {
-            setError(err.message);
+            setError(err.response?.data?.message || "Failed to get response from AI assistant");
         } finally {
             setLoading(false);
         }
@@ -118,6 +102,3 @@ export default function AiAssistant({ accountId = null }) {
                     {answer}
                 </div>
             )}
-        </div>
-    );
-}

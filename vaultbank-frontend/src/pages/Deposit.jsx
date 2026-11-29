@@ -14,15 +14,23 @@ export default function Deposit() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
+    const loadAccounts = async (preserveSelection = false) => {
+        try {
+            const data = await getMyAccounts();
+            const list = Array.isArray(data) ? data : [];
+            setAccounts(list);
+            if (!preserveSelection && list.length > 0) {
+                setAccountId(String(list[0].id));
+            }
+        } catch {
+            setError("Unable to load your accounts.");
+        } finally {
+            setLoadingAccounts(false);
+        }
+    };
+
     useEffect(() => {
-        getMyAccounts()
-            .then((data) => {
-                const list = Array.isArray(data) ? data : [];
-                setAccounts(list);
-                if (list.length > 0) setAccountId(String(list[0].id));
-            })
-            .catch(() => setError("Unable to load your accounts."))
-            .finally(() => setLoadingAccounts(false));
+        loadAccounts(false);
     }, []);
 
     const handleSubmit = async (event) => {
@@ -43,6 +51,7 @@ export default function Deposit() {
             await depositMoney(accountId, numericAmount);
             setSuccess("Deposit completed successfully.");
             setAmount("");
+            await loadAccounts(true);
         } catch (err) {
             if (err.response?.status === 401 || err.response?.status === 403) {
                 setError("Your session may have expired. Please log in again.");
@@ -92,7 +101,11 @@ export default function Deposit() {
                         >
                             {accounts.map((account) => (
                                 <option key={account.id} value={account.id}>
-                                    {account.accountType} — {account.accountNumber}
+                                    {account.accountHolderName} — {account.accountType} (A/C{" "}
+                                    {account.accountNumber}) · ₹
+                                    {Number(account.balance ?? 0).toLocaleString("en-IN", {
+                                        minimumFractionDigits: 2,
+                                    })}
                                 </option>
                             ))}
                         </select>

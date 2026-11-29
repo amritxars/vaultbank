@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-
-const API_BASE = "http://localhost:8081";
+import api from "../api/api"; // adjust the relative path if api.js is in a different folder
 
 export default function TransactionHistory({ accountId, refreshKey = 0 }) {
     const [transactions, setTransactions] = useState([]);
@@ -14,17 +13,11 @@ export default function TransactionHistory({ accountId, refreshKey = 0 }) {
             setLoading(true);
             setError("");
             try {
-                const token = localStorage.getItem("token");
-                const res = await fetch(`${API_BASE}/accounts/${accountId}/transactions`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                });
-                if (!res.ok) throw new Error("Failed to load transactions");
-                const data = await res.json();
-                setTransactions(data);
+                // Check AccountController.java: use "/api/accounts/..." if the controller has @RequestMapping("/api/accounts")
+                const res = await api.get(`/accounts/${accountId}/transactions`);
+                setTransactions(res.data);
             } catch (err) {
-                setError(err.message);
+                setError(err.response?.data?.message || err.message || "Failed to load transactions");
             } finally {
                 setLoading(false);
             }
